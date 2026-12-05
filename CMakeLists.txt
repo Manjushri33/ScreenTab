@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
-project(ScreenTab VERSION 0.1.5 LANGUAGES CXX)
+# VERSION is the single source of the release number; tests keep the installer in step.
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" SCREENTAB_VERSION LIMIT_COUNT 1)
+project(ScreenTab VERSION ${SCREENTAB_VERSION} LANGUAGES CXX)
 
 if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "ScreenTab v0.1 supports Windows 11 x64 only")
@@ -43,7 +45,8 @@ add_executable(ScreenTab WIN32
   ${CMAKE_CURRENT_BINARY_DIR}/ScreenTabVersion.rc
 )
 target_include_directories(ScreenTab PRIVATE src)
-target_compile_definitions(ScreenTab PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_definitions(ScreenTab PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN
+                          SCREENTAB_VERSION=L"${PROJECT_VERSION}")
 target_link_libraries(ScreenTab PRIVATE dbghelp shell32 shlwapi version user32 advapi32)
 add_custom_command(TARGET ScreenTab POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_if_different

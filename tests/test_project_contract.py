@@ -51,10 +51,14 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn('UninjectLibrary', injector)
         self.assertIn('UninjectLibrary', main)
 
+    def version(self):
+        return self.read('VERSION').strip()
+
     def test_installer_is_registered_customizable_and_branded(self):
         text = self.read('installer/ScreenTab.iss')
         for expected in [
-            '#define MyAppVersion "0.1.5"',
+            f'#define MyAppVersion "{self.version()}"',
+            f'VersionInfoVersion={self.version()}.0',
             '#define MyAppPublisher "Manjushri33"',
             '#define MyAppURL "https://github.com/Manjushri33/ScreenTab"',
             'AppPublisher={#MyAppPublisher}',
@@ -75,7 +79,11 @@ class ProjectContractTests(unittest.TestCase):
     def test_version_metadata_is_embedded(self):
         cmake = self.read('CMakeLists.txt')
         version_rc = self.read('src/controller/version.rc.in')
-        self.assertIn('project(ScreenTab VERSION 0.1.5', cmake)
+        self.assertIn('file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" SCREENTAB_VERSION', cmake)
+        self.assertIn('project(ScreenTab VERSION ${SCREENTAB_VERSION}', cmake)
+        self.assertIn('SCREENTAB_VERSION=L"${PROJECT_VERSION}"', cmake)
+        self.assertIn('L"ScreenTab " SCREENTAB_VERSION', self.read('src/controller/main.cpp'))
+        self.assertRegex(self.version(), r'^\d+\.\d+\.\d+$')
         self.assertIn('configure_file(', cmake)
         self.assertIn('FileDescription', version_rc)
         self.assertIn('ScreenTab', version_rc)
