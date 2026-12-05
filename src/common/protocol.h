@@ -13,6 +13,12 @@ enum class HookStatus : LONG {
     InstallFailed = 3,
 };
 
+// Which monitor Alt+Tab follows. Appended to SharedState; zero is the old behavior.
+enum class MonitorRule : LONG {
+    ActiveWindow = 0,
+    Cursor = 1,
+};
+
 struct ModuleIdentity {
     DWORD timeDateStamp{};
     DWORD imageSize{};
@@ -39,5 +45,6 @@ struct SharedState {
     DWORD explorerPid{};
     ModuleIdentity moduleIdentity{};
     SymbolOffsets symbols{};
+    volatile LONG monitorRule{static_cast<LONG>(MonitorRule::ActiveWindow)};
 };
 }

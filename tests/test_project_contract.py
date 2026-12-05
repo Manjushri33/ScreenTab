@@ -152,6 +152,17 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn('FreeLibraryAndExitThread', dllmain)
         self.assertIn('if (!thread) return FALSE;', dllmain)
 
+    def test_tray_offers_monitor_rule_and_diagnostics(self):
+        protocol = self.read('src/common/protocol.h')
+        main = self.read('src/controller/main.cpp')
+        hook = self.read('src/hook/alt_tab_hook.cpp')
+        self.assertIn('enum class MonitorRule', protocol)
+        self.assertIn('monitorRule', protocol)
+        self.assertIn('MonitorRule::Cursor', hook)
+        for expected in ('Mouse pointer', 'Active window', 'LoadMonitorRule()',
+                         'Copy diagnostics', 'CF_UNICODETEXT', 'WindowsBuild()'):
+            self.assertIn(expected, main)
+
     def test_tray_icon_returns_after_explorer_restart(self):
         main = self.read('src/controller/main.cpp')
         self.assertIn('RegisterWindowMessageW(L"TaskbarCreated")', main)

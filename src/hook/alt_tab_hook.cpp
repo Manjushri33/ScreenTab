@@ -55,7 +55,8 @@ bool IsSuitableForegroundWindow(HWND hwnd) {
 }
 
 HMONITOR CurrentWorkMonitor() {
-    HWND foreground=GetForegroundWindow();
+    const bool followCursor=g_state && InterlockedCompareExchange(&g_state->monitorRule,0,0)==static_cast<LONG>(mat::MonitorRule::Cursor);
+    HWND foreground=followCursor ? nullptr : GetForegroundWindow();
     if (IsSuitableForegroundWindow(foreground)) {
         HMONITOR mon=MonitorFromWindow(foreground,MONITOR_DEFAULTTONEAREST);
         if(mon) return mon;
