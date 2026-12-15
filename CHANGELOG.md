@@ -1,5 +1,9 @@
 # Changelog
 
+
+## v0.1.7
+
+- Installer: when an earlier ScreenTab exited without unloading its hook, restart Explorer before replacing files. Previously the update failed with the hook DLL in use, and the new version could not hook the old Explorer.
 ## v0.1.6
 
 - Fix "Explorer has not confirmed hook startup yet" when ScreenTab starts with Windows. The hook was ready, but its finished startup thread's ID had been reused by a protected process, and ScreenTab kept waiting for it.
