@@ -1,5 +1,5 @@
 #define MyAppName "ScreenTab"
-#define MyAppVersion "0.1.6"
+#define MyAppVersion "0.1.7"
 #define MyAppPublisher "Manjushri33"
 #define MyAppURL "https://github.com/Manjushri33/ScreenTab"
 #define MyAppExeName "ScreenTab.exe"
@@ -12,7 +12,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
 AppUpdatesURL={#MyAppURL}/releases
-VersionInfoVersion=0.1.6.0
+VersionInfoVersion=0.1.7.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=ScreenTab installer
 VersionInfoProductName={#MyAppName}
@@ -186,6 +186,53 @@ begin
   end;
 end;
 
+{ A running image (exe or loaded DLL) cannot be opened for writing. }
+function FileInUse(const FileName: String): Boolean;
+var
+  Stream: TFileStream;
+begin
+  Result := False;
+  if not FileExists(FileName) then Exit;
+  try
+    Stream := TFileStream.Create(FileName, fmOpenReadWrite or fmShareExclusive);
+    Stream.Free;
+  except
+    Result := True;
+  end;
+end;
+
+function WaitUntilFree(const FileName: String; TimeoutMs: Integer): Boolean;
+var
+  Waited: Integer;
+begin
+  Waited := 0;
+  while FileInUse(FileName) and (Waited < TimeoutMs) do
+  begin
+    Sleep(250);
+    Waited := Waited + 250;
+  end;
+  Result := not FileInUse(FileName);
+end;
+
+{ Versions before 0.1.6 could exit without unloading the hook, leaving it
+  loaded in Explorer, where it can be neither replaced nor injected again. }
+procedure RestartExplorer;
+var
+  ResultCode: Integer;
+begin
+  ExecAsOriginalUser(ExpandConstant('{sys}\taskkill.exe'), '/F /IM explorer.exe',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  WaitUntilFree(ExpandConstant('{app}\ScreenTabHook.dll'), 10000);
+  Sleep(3000);
+  { Windows normally restarts the shell itself; start it only if it did not. }
+  ExecAsOriginalUser(ExpandConstant('{cmd}'),
+    '/C tasklist /FI "IMAGENAME eq explorer.exe" /FI "USERNAME eq %USERDOMAIN%\%USERNAME%" /NH | find /I "explorer.exe"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  if ResultCode <> 0 then
+    ExecAsOriginalUser(ExpandConstant('{win}\explorer.exe'), '', '', SW_SHOW,
+      ewNoWait, ResultCode);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ResultCode: Integer;
@@ -195,7 +242,9 @@ begin
   begin
     Exec(ExpandConstant('{app}\ScreenTab.exe'), '--shutdown', '', SW_HIDE,
       ewWaitUntilTerminated, ResultCode);
-    Sleep(1000);
+    { The controller unloads the hook after its window closes. }
+    WaitUntilFree(ExpandConstant('{app}\ScreenTab.exe'), 15000);
+    if FileInUse(ExpandConstant('{app}\ScreenTabHook.dll')) then RestartExplorer;
   end;
 end;
 
