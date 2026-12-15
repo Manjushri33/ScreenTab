@@ -205,6 +205,13 @@ void ExplorerWindowKeepsForegroundMonitor() {
     Require(CurrentWorkMonitor() == secondary,
             "a real File Explorer window was treated as a shell host");
 }
+void CursorRuleIgnoresForegroundWindow() {
+    Reset();
+    state.monitorRule = static_cast<LONG>(mat::MonitorRule::Cursor);
+    cursorMonitor = primary;
+    Require(CurrentWorkMonitor() == primary,
+            "the pointer rule followed the foreground window");
+}
 }
 
 int wmain() {
@@ -223,6 +230,7 @@ int wmain() {
         {"desktop uses cursor monitor", DesktopFallsBackToCursor},
         {"real app keeps foreground monitor", RealAppKeepsForegroundMonitor},
         {"Explorer window keeps foreground monitor", ExplorerWindowKeepsForegroundMonitor},
+        {"pointer rule ignores foreground window", CursorRuleIgnoresForegroundWindow},
     };
     int failures = 0;
     for (const auto& test : tests) {

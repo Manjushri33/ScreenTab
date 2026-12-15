@@ -53,6 +53,8 @@ Press `Alt + Tab` as usual. Right-click the ScreenTab tray icon to see its statu
 | **Waiting for Explorer** | Explorer is starting or restarting. |
 | **Pause** | Temporarily use ordinary Alt+Tab; select the checked **Pause** item again to resume filtering. |
 | **Start with Windows** | Turn automatic startup on or off. |
+| **Show windows from monitor with** | **Active window** (default) uses the monitor of the window you are working in; **Mouse pointer** always uses the monitor under the pointer. |
+| **Copy diagnostics** | Copy the version, Windows build, status and hook details to the clipboard for a bug report. |
 | **Exit** | Close ScreenTab and restore ordinary Alt+Tab. |
 
 The tray icon's **About** item shows the app version. Its status item provides more detail when a problem occurs.
@@ -67,7 +69,7 @@ If filtering is not active:
 2. Confirm that the PC is running Windows 11 x64 and can reach Microsoft's symbol server. First launch and some updates need this connection.
 3. Confirm that `ScreenTab.exe`, `ScreenTabHook.dll`, `dbghelp.dll`, `symsrv.dll`, and `msdia140.dll` came from the same release and are in the same folder. The installer places them together automatically.
 4. If you use ExplorerPatcher, a third-party task switcher, or another Explorer modification, try the standard Windows 11 switcher.
-5. If the issue persists, [open an issue](https://github.com/Manjushri33/ScreenTab/issues/new) with the tray status, Windows build (`winver`), monitor layout, and steps to reproduce it. See [CONTRIBUTING.md](CONTRIBUTING.md).
+5. If the issue persists, [open an issue](https://github.com/Manjushri33/ScreenTab/issues/new) with the text from the tray's **Copy diagnostics** item, your monitor layout, and steps to reproduce it. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Windows 10, ARM64, legacy Alt+Tab modes, and third-party task switchers are outside the supported configuration.
 
