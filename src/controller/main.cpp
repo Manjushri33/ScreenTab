@@ -151,7 +151,10 @@ bool HookInitThreadFinished(DWORD pid) {
     if (!tid) return false;
     HANDLE thread = OpenThread(SYNCHRONIZE | THREAD_QUERY_LIMITED_INFORMATION,
                                FALSE, tid);
-    if (!thread) return GetLastError() == ERROR_INVALID_PARAMETER;
+    // Explorer's own threads are always openable here, so a failure means the
+    // init thread is gone; its ID may already belong to a protected process
+    // (ERROR_ACCESS_DENIED), which is common during logon.
+    if (!thread) return true;
     const DWORD owner = GetProcessIdOfThread(thread);
     const DWORD wait = WaitForSingleObject(thread, 0);
     CloseHandle(thread);
